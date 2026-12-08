@@ -46,9 +46,12 @@ h3{font-family:var(--head);font-weight:700;font-size:20px;margin:0 0 8px}
 /* clubs */
 .club{border-radius:14px;padding:12px;border:2px solid;margin-bottom:12px}
 .club.green{border-color:var(--green);background:linear-gradient(180deg,rgba(34,197,94,.14),rgba(34,197,94,.03))}
-.club.red{border-color:var(--red);background:linear-gradient(180deg,rgba(239,68,68,.14),rgba(239,68,68,.03))}
+.club.chase{border-color:#f5c542;background:linear-gradient(180deg,rgba(245,197,66,.14),rgba(245,197,66,.03))}
+.club.rising{border-color:#8a5cff;background:linear-gradient(180deg,rgba(138,92,255,.16),rgba(138,92,255,.03))}
+.club.grind{border-color:#60a5fa;background:linear-gradient(180deg,rgba(96,165,250,.13),rgba(96,165,250,.03))}
+.club h3 .rng{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted);margin-left:6px}
 .club h3{font-size:26px;font-weight:800}
-.club.green h3{color:#6ee7a0}.club.red h3{color:#fca5a5}
+.club.green h3{color:#6ee7a0}.club.chase h3{color:#fbd96b}.club.rising h3{color:#c4b0ff}.club.grind h3{color:#a5c8fb}
 .row{display:grid;grid-template-columns:1fr auto;align-items:center;background:rgba(0,0,0,.22);border-radius:10px;padding:9px 12px;margin-top:7px;width:100%;border:none;text-align:left}
 .row .n{font-family:var(--head);font-weight:800;font-size:22px}
 .row .p{font-family:var(--head);font-weight:800;font-size:26px;text-align:right}
@@ -67,7 +70,9 @@ h3{font-family:var(--head);font-weight:700;font-size:20px;margin:0 0 8px}
 .pl .s b{color:var(--text);font-weight:600}
 .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-weight:700;font-size:12px;white-space:nowrap}
 .badge.green{background:rgba(34,197,94,.18);color:#6ee7a0;border:1px solid rgba(34,197,94,.5)}
-.badge.red{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.5)}
+.badge.chase{background:rgba(245,197,66,.16);color:#fbd96b;border:1px solid rgba(245,197,66,.55)}
+.badge.rising{background:rgba(138,92,255,.18);color:#c4b0ff;border:1px solid rgba(138,92,255,.55)}
+.badge.grind{background:rgba(96,165,250,.15);color:#a5c8fb;border:1px solid rgba(96,165,250,.5)}
 .badge.pending{color:var(--muted);border:1px dashed var(--line)}
 
 /* detail */
@@ -131,7 +136,10 @@ nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--gold)}
 /* Optional: paste the Google Apps Script web app URL here. If left blank, this page uses the one in index.html. */
 let SHEET_URL = '';
 
-const GREEN=33, MIN=10, WIN=14, RIM=5.25;
+const GREEN=30, CHASE=25, RISING=20, MIN=10, WIN=14, RIM=5.25;
+const TIERS=[['green','Green Club',`${GREEN}%+`],['chase','Chase Club',`${CHASE}–${GREEN-1}%`],['rising','Rising Club',`${RISING}–${CHASE-1}%`],['grind','Grind Club',`under ${RISING}%`]];
+const TIER_NAME=Object.fromEntries(TIERS.map(t=>[t[0],t[1]]));
+function tierOf(p){return p>=GREEN?'green':p>=CHASE?'chase':p>=RISING?'rising':'grind';}
 const TAGLINE='We are resilient, we are disciplined, we are relentless, we are united...we are Knights.';
 const ZONES=['Rim','Paint','Midrange','Corner 3','Wing 3','Top 3'];
 const $=s=>document.querySelector(s);
@@ -161,8 +169,8 @@ const pc=(m,a)=>a?Math.round(m/a*100)+'%':'—';
 const cell=(m,a)=>a?`<b>${Math.round(m/a*100)}%</b><small>${m}/${a}</small>`:'<span class="dash">—</span>';
 function rangeShots(r){if(r==='today'){const k=todayKey();return D.shots.filter(s=>s.day===k);}if(r==='window'){const k=daysAgoKey(WIN-1);return D.shots.filter(s=>s.day>=k);}return D.shots;}
 function windowThrees(pid,off){off=off||0;const a=daysAgoKey(off+WIN-1),b=daysAgoKey(off);return D.shots.filter(s=>s.p===pid&&s.type==='3'&&s.day>=a&&s.day<=b);}
-function club(pid){const sh=windowThrees(pid);const m=sh.filter(s=>s.made).length,a=sh.length;if(a<MIN)return{status:'pending',m,a,p:a?m/a*100:null};const p=m/a*100;return{status:p>=GREEN?'green':'red',m,a,p};}
-function badge(c){return c.status==='green'?'<span class="badge green">Green Club</span>':c.status==='red'?'<span class="badge red">Red Club</span>':`<span class="badge pending">${c.a}/${MIN} 3PA</span>`;}
+function club(pid){const sh=windowThrees(pid);const m=sh.filter(s=>s.made).length,a=sh.length;if(a<MIN)return{status:'pending',m,a,p:a?m/a*100:null};const p=m/a*100;return{status:tierOf(p),m,a,p};}
+function badge(c){return c.status!=='pending'?`<span class="badge ${c.status}">${TIER_NAME[c.status]}</span>`:`<span class="badge pending">${c.a}/${MIN} 3PA</span>`;}
 const active=()=>D.players.filter(p=>p.active);
 
 /* ---------- data ---------- */
@@ -204,13 +212,10 @@ function render(){
 function vClubs(){
   const list=active().map(p=>{const c=club(p.id);const pr=windowThrees(p.id,WIN);const pa=pr.length,pm=pr.filter(s=>s.made).length;
     return{p,c,delta:(c.status!=='pending'&&pa>=MIN)?c.p-pm/pa*100:null};});
-  const g=list.filter(x=>x.c.status==='green').sort((a,b)=>b.c.p-a.c.p);
-  const r=list.filter(x=>x.c.status==='red').sort((a,b)=>b.c.p-a.c.p);
   const n=list.filter(x=>x.c.status==='pending').sort((a,b)=>b.c.a-a.c.a);
   const row=x=>`<button class="row" data-pl="${x.p.id}"><span class="n">${esc(x.p.name)}</span><span class="p">${Math.round(x.c.p)}%</span><span class="m">${x.c.m} of ${x.c.a} threes</span><span class="d ${x.delta==null?'':x.delta>=0?'up':'down'}">${x.delta==null?'':(x.delta>=0?'▲ ':'▼ ')+Math.abs(Math.round(x.delta))+' pts'}</span></button>`;
-  return `<h2>3PT clubs</h2><p class="note">Practice threes, last ${WIN} days. ${GREEN}%+ on ${MIN}+ attempts makes the Green Club. Arrows compare to the ${WIN} days before.</p>
-    <div class="club green"><h3>Green Club</h3>${g.map(row).join('')||'<div class="empty">No one yet.</div>'}</div>
-    <div class="club red"><h3>Red Club</h3>${r.map(row).join('')||'<div class="empty">No one in the Red Club.</div>'}</div>
+  return `<h2>3PT clubs</h2><p class="note">Practice threes, last ${WIN} days, ${MIN}+ attempts to qualify. Arrows compare to the ${WIN} days before.</p>
+    ${TIERS.map(([k,nm,rg])=>{const arr=list.filter(x=>x.c.status===k).sort((a,b)=>b.c.p-a.c.p);return `<div class="club ${k}"><h3>${nm}<span class="rng">${rg}</span></h3>${arr.map(row).join('')||`<div class="empty">${k==='green'?'No one yet.':'No one here right now.'}</div>`}</div>`;}).join('')}
     ${n.length?`<div class="wait"><h3>Not enough attempts yet</h3><div class="chips">${n.map(x=>`<span class="chip"><b>${esc(x.p.name)}</b>${x.c.a} of ${MIN}</span>`).join('')}</div></div>`:''}`;
 }
 function vPlayers(){

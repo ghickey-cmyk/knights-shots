@@ -106,18 +106,24 @@ tr.total td{background:var(--panel2);font-weight:600}
 .dash{color:var(--line)}
 .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:700;font-size:13px}
 .badge.green{background:rgba(34,197,94,.18);color:#6ee7a0;border:1px solid rgba(34,197,94,.5)}
-.badge.red{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.5)}
+.badge.chase{background:rgba(245,197,66,.16);color:#fbd96b;border:1px solid rgba(245,197,66,.55)}
+.badge.rising{background:rgba(138,92,255,.18);color:#c4b0ff;border:1px solid rgba(138,92,255,.55)}
+.badge.grind{background:rgba(96,165,250,.15);color:#a5c8fb;border:1px solid rgba(96,165,250,.5)}
 .badge.pending{background:transparent;color:var(--muted);border:1px dashed var(--line)}
 
 /* ---------- CLUBS ---------- */
 .clubtop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
 .rules{color:var(--muted);font-size:15px;margin-bottom:12px}
 .clubs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.clubs .club{min-height:0}
 .club{border-radius:14px;padding:14px;border:2px solid}
 .club.green{border-color:var(--green);background:linear-gradient(180deg,rgba(34,197,94,.13),rgba(34,197,94,.03))}
-.club.red{border-color:var(--red);background:linear-gradient(180deg,rgba(239,68,68,.13),rgba(239,68,68,.03))}
+.club.chase{border-color:#f5c542;background:linear-gradient(180deg,rgba(245,197,66,.13),rgba(245,197,66,.03))}
+.club.rising{border-color:#8a5cff;background:linear-gradient(180deg,rgba(138,92,255,.15),rgba(138,92,255,.03))}
+.club.grind{border-color:#60a5fa;background:linear-gradient(180deg,rgba(96,165,250,.12),rgba(96,165,250,.03))}
+.club .rng{font-family:var(--body);font-size:14px;font-weight:600;color:var(--muted);margin-left:6px}
 .club h3{font-size:30px;font-weight:800}
-.club.green h3{color:#6ee7a0}.club.red h3{color:#fca5a5}
+.club.green h3{color:#6ee7a0}.club.chase h3{color:#fbd96b}.club.rising h3{color:#c4b0ff}.club.grind h3{color:#a5c8fb}
 .ccard{display:grid;grid-template-columns:1fr auto;align-items:center;background:rgba(0,0,0,.22);border-radius:10px;padding:10px 12px;margin-top:8px}
 .ccard .cn{font-family:var(--head);font-weight:800;font-size:24px}
 .ccard .cp{font-family:var(--head);font-weight:800;font-size:30px;text-align:right}
@@ -192,7 +198,7 @@ svg.trend{width:100%;height:auto;display:block}
   .club{break-inside:avoid}
   .ccard{background:#f5f2fa}
   .ccard .cn,.ccard .cp{color:#111}
-  .club.green h3{color:#15803d}.club.red h3{color:#b91c1c}
+  .club.green h3{color:#15803d}.club.chase h3{color:#a16207}.club.rising h3{color:#6d28d9}.club.grind h3{color:#1d4ed8}
   .waiting{background:#fff;border-color:#bbb}
   .wchip{background:#eee;color:#111}
   .cd.up{color:#15803d}.cd.down{color:#b91c1c}
@@ -283,6 +289,8 @@ nav{margin-left:8px}
 .hy .nm{font-weight:800;font-size:clamp(70px,11vw,170px);letter-spacing:.01em;color:#fff}
 .hy .tt{font-weight:800;font-size:clamp(56px,8vw,130px);background:linear-gradient(180deg,#ffe066,#ff7a1a 55%,#e8361a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hy.green .tt{background:linear-gradient(180deg,#b9f6cf,#22c55e)}
+.hy.chase .tt{background:linear-gradient(180deg,#fff3c4,#f5c542)}
+.hy.rising .tt{background:linear-gradient(180deg,#e9e0ff,#8a5cff)}
 .hy.sniper .tt{background:linear-gradient(180deg,#fff,#b79bff 60%,#8a5cff)}
 .hy.auto .tt{background:linear-gradient(180deg,#fff3c4,#f5c542)}
 .hy .sb{font-family:var(--body);font-weight:600;font-size:clamp(18px,2vw,28px);color:var(--muted);text-transform:none;margin-top:14px}
@@ -303,6 +311,17 @@ body:not(.board) #soundBtn,body:not(.board) #leaders{display:none}
 body.board .lb .lr{font-size:18px}
 body.board .lb .lr b{font-size:22px}
 input[type=range]{accent-color:var(--purple2)}
+
+/* header fit */
+header{gap:8px;flex-wrap:nowrap}
+header h1{white-space:nowrap;font-size:23px}
+header .sub{white-space:nowrap}
+nav{flex-wrap:nowrap;margin-left:6px}
+nav button{padding:8px 11px;font-size:16px}
+.fsbtn,.sync{padding:7px 10px;font-size:13px}
+.modeseg{margin-left:4px}.modeseg button{padding:5px 9px;font-size:13px}
+@media (max-width:1280px){header .sub{display:none}header h1{font-size:20px}}
+@media (max-width:1100px){header{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -397,13 +416,13 @@ const shortDay=k=>{const p=k.split('-');return (+p[1])+'/'+(+p[2]);};
 const timeOf=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 
 /* ---------- storage ---------- */
-function fresh(){return {players:DEFAULT_ROSTER.map((n,i)=>({id:'p'+(i+1),name:n,active:true})),shots:[],pendingDeletes:[],playersDirty:true,rosterFresh:true,settings:{green:33,min:10,window:14,sheetUrl:'',manager:'Reagan',sound:true,mode:'laptop',voiceName:'',rate:1.08,pitch:.9}};}
+function fresh(){return {players:DEFAULT_ROSTER.map((n,i)=>({id:'p'+(i+1),name:n,active:true})),shots:[],pendingDeletes:[],playersDirty:true,rosterFresh:true,settings:{green:30,chase:25,rising:20,tiersV1:true,min:10,window:14,sheetUrl:'',manager:'Reagan',sound:true,mode:'laptop',voiceName:'',rate:1.08,pitch:.9}};}
 function load(){
   try{
     const r=JSON.parse(localStorage.getItem(LS));
     if(r&&Array.isArray(r.players)){
       r.shots=Array.isArray(r.shots)?r.shots:[];r.pendingDeletes=Array.isArray(r.pendingDeletes)?r.pendingDeletes:[];
-      r.settings=Object.assign({green:33,min:10,window:14,sheetUrl:'',manager:'Reagan',sound:true,mode:'laptop',voiceName:'',rate:1.08,pitch:.9},r.settings||{});return r;
+      r.settings=Object.assign({green:30,chase:25,rising:20,min:10,window:14,sheetUrl:'',manager:'Reagan',sound:true,mode:'laptop',voiceName:'',rate:1.08,pitch:.9},r.settings||{});if(!r.settings.tiersV1){r.settings.green=30;r.settings.chase=25;r.settings.rising=20;r.settings.tiersV1=true;}return r;
     }
   }catch(e){}
   return fresh();
@@ -472,11 +491,19 @@ function windowThrees(pid,offset){
 function club(pid){
   const sh=windowThrees(pid);const m=sh.filter(s=>s.made).length,a=sh.length;
   if(a<S.settings.min)return {status:'pending',m,a,p:pctNum(m,a)};
-  const p=m/a*100;return {status:p>=S.settings.green?'green':'red',m,a,p};
+  const p=m/a*100;return {status:tierOf(p),m,a,p};
 }
+const TIERS=[
+  {k:'green',name:'Green Club',ic:'🟢'},
+  {k:'chase',name:'Chase Club',ic:'⚡'},
+  {k:'rising',name:'Rising Club',ic:'📈'},
+  {k:'grind',name:'Grind Club',ic:'💪'}];
+const TIER_RANK={green:0,chase:1,rising:2,grind:3,pending:4};
+function tierOf(p){const st=S.settings;return p>=st.green?'green':p>=st.chase?'chase':p>=st.rising?'rising':'grind';}
+function tierName(k){const t=TIERS.find(x=>x.k===k);return t?t.name:'';}
+function tierRange(k){const st=S.settings;return k==='green'?`${st.green}%+`:k==='chase'?`${st.chase}–${st.green-1}%`:k==='rising'?`${st.rising}–${st.chase-1}%`:`under ${st.rising}%`;}
 function badge(c){
-  if(c.status==='green')return '<span class="badge green">Green Club</span>';
-  if(c.status==='red')return '<span class="badge red">Red Club</span>';
+  if(c.status!=='pending')return `<span class="badge ${c.status}">${tierName(c.status)}</span>`;
   return `<span class="badge pending">${c.a}/${S.settings.min} 3PA</span>`;
 }
 
@@ -556,9 +583,9 @@ function pickPlayer(pid){
   const now=new Date();
   const base=ftMode?{type:'FT',X:null,Y:null,d:null,lat:null}:{type:pending.type,X:pending.X,Y:pending.Y,d:pending.d,lat:pending.lat};
   const shot=Object.assign({id:uid(),p:pid,made:pendingMade,t:now.getTime(),day:dayKey(now),synced:false},base);
-  const wasGreen=club(pid).status==='green';
+  const wasTier=club(pid).status;
   S.shots.push(shot);save();
-  detectHype(shot,wasGreen);
+  detectHype(shot,wasTier);
   lastLogged=shot;justLogged=shot;clearTimeout(justT);justT=setTimeout(()=>{justLogged=null;if(view==='track')renderTrack();},1600);
   const made=pendingMade;pending=null;pendingMade=null;
   const w=$('#courtwrap');w.classList.remove('flash-make','flash-miss');void w.offsetWidth;w.classList.add(made?'flash-make':'flash-miss');
@@ -572,7 +599,7 @@ function byTime(a,b){return a.t-b.t;}
 function runEnd(sh){const s=sh.slice().sort(byTime);let c=0;for(let i=s.length-1;i>=0;i--){if(s[i].made)c++;else break;}return c;}
 function runMax(sh){const s=sh.slice().sort(byTime);let c=0,m=0;for(const x of s){c=x.made?c+1:0;if(c>m)m=c;}return m;}
 const awarded=new Set();
-function detectHype(shot,wasGreen){
+function detectHype(shot,wasTier){
   if(S.settings.mode!=='board')return;
   const pid=shot.p,day=shot.day,mine=S.shots.filter(s=>s.p===pid&&s.day===day);
   const key=b=>day+'|'+pid+'|'+b;
@@ -584,7 +611,7 @@ function detectHype(shot,wasGreen){
     if(shot.type==='3'&&mine.filter(s=>s.type==='3'&&s.made).length===5&&once('sniper'))ev.push('sniper');
   }
   if(shot.made&&shot.type==='FT'&&runEnd(mine.filter(s=>s.type==='FT'))===10&&once('auto'))ev.push('auto');
-  if(shot.type==='3'&&!wasGreen&&club(pid).status==='green')ev.push('green');
+  if(shot.type==='3'){const now=club(pid).status;if(now!==wasTier&&now!=='pending'&&TIER_RANK[now]<TIER_RANK[wasTier]&&now!=='grind')ev.push(now);}
   ev.forEach(e=>queueHype(e,pname(pid)));
 }
 const HYPE={
@@ -593,6 +620,8 @@ const HYPE={
   unstop:{ic:'🔥',tt:'can’t miss',sb:'10 straight makes',lines:['{n} cannot miss!','Ten in a row for {n}! Unbelievable!']},
   sniper:{cls:'sniper',ic:'🎯',tt:'Sniper',sb:'5 threes made today',lines:['Sniper! {n} has five threes today!','{n} is a sniper from deep!']},
   auto:{cls:'auto',ic:'💯',tt:'Automatic',sb:'10 straight free throws',lines:['Automatic! Ten straight free throws for {n}!','{n} is automatic at the line!']},
+  chase:{cls:'chase',ic:'⚡',tt:'Chase Club',sb:'Moving up. Green Club is next',lines:['{n} moves up to the Chase Club!','{n} is chasing green!']},
+  rising:{cls:'rising',ic:'📈',tt:'Rising Club',sb:'Moving up',lines:['{n} moves up to the Rising Club!','{n} is on the rise!']},
   green:{cls:'green',ic:'🟢',tt:'Green Club',sb:'Welcome to the Green Club',lines:['{n} just made the Green Club!','Green light for {n}! Welcome to the Green Club!']}
 };
 const hypeQ=[];let hypeBusy=false;
@@ -681,7 +710,7 @@ function renderStats(){
   const players=S.players.filter(p=>p.active||showInactive);
   const rows=players.map(p=>({p,a:agg(sh.filter(s=>s.p===p.id)),c:club(p.id)}));
   const neg=v=>v==null?1:-v;
-  const keys={name:r=>r.p.name.toLowerCase(),'2p':r=>neg(pctNum(r.a.m2,r.a.a2)),'3p':r=>neg(pctNum(r.a.m3,r.a.a3)),fg:r=>neg(pctNum(r.a.m,r.a.a)),ft:r=>neg(pctNum(r.a.mf,r.a.af)),club:r=>({green:0,red:1,pending:2})[r.c.status]+neg(r.c.p)/1000};
+  const keys={name:r=>r.p.name.toLowerCase(),'2p':r=>neg(pctNum(r.a.m2,r.a.a2)),'3p':r=>neg(pctNum(r.a.m3,r.a.a3)),fg:r=>neg(pctNum(r.a.m,r.a.a)),ft:r=>neg(pctNum(r.a.mf,r.a.af)),club:r=>TIER_RANK[r.c.status]+neg(r.c.p)/1000};
   rows.sort((x,y)=>{const a=keys[statSort](x),b=keys[statSort](y);return a<b?-1:a>b?1:0;});
   const ids=new Set(players.map(p=>p.id));const tot=agg(sh.filter(s=>ids.has(s.p)));
   const th=(k,l)=>`<th data-sort="${k}" class="${statSort===k?'sorted':''}">${l}</th>`;
@@ -708,32 +737,29 @@ function clubLists(){
     const delta=(c.status!=='pending'&&pa>=st.min)?c.p-pm/pa*100:null;
     return {p,c,delta};
   });
-  return {
-    g:list.filter(x=>x.c.status==='green').sort((a,b)=>b.c.p-a.c.p),
-    r:list.filter(x=>x.c.status==='red').sort((a,b)=>b.c.p-a.c.p),
-    n:list.filter(x=>x.c.status==='pending').sort((a,b)=>b.c.a-a.c.a)
-  };
+  const by=k=>list.filter(x=>x.c.status===k).sort((a,b)=>b.c.p-a.c.p);
+  return {g:by('green'),ch:by('chase'),ri:by('rising'),gr:by('grind'),
+    n:list.filter(x=>x.c.status==='pending').sort((a,b)=>b.c.a-a.c.a)};
 }
 function renderClubs(){
-  const st=S.settings;const {g,r,n}=clubLists();
+  const st=S.settings;const L=clubLists();const n=L.n;
   const card=x=>`<div class="ccard"><span class="cn">${esc(x.p.name)}</span><span class="cp">${Math.round(x.c.p)}%</span><span class="cm">${x.c.m} of ${x.c.a} threes</span><span class="cd ${x.delta==null?'':x.delta>=0?'up':'down'}">${x.delta==null?'':(x.delta>=0?'▲ ':'▼ ')+Math.abs(Math.round(x.delta))+' pts'}</span></div>`;
   $('#v-clubs').innerHTML=`
     <div class="printhead"><img src="icon-192.png" alt=""><div><h2 style="margin:0">Westbrook Knights 3PT Clubs</h2><div>${prettyDay(todayKey())}${mgr()?`. Tracked by ${esc(mgr())}, team manager`:''}</div></div></div>
     <div class="clubtop"><h2 class="noprint">3PT clubs</h2><div class="btnrow noprint"><button class="btn ghost" id="copyClubs">Copy club update</button><button class="btn ghost" id="printClubs">Print standings</button></div></div>
-    <div class="rules">Based on practice threes from the last ${st.window} days. ${st.green}% or better on ${st.min}+ attempts makes the Green Club. Arrows compare to the ${st.window} days before that.</div>
+    <div class="rules">Based on practice threes from the last ${st.window} days, with ${st.min}+ attempts to qualify. Green Club ${st.green}%+, Chase Club ${tierRange('chase')}, Rising Club ${tierRange('rising')}, Grind Club ${tierRange('grind')}. Arrows compare to the ${st.window} days before that.</div>
     <div class="clubs">
-      <div class="club green"><h3>Green Club</h3>${g.map(card).join('')||'<div class="empty">No one yet. Hit '+st.green+'% on '+st.min+'+ threes to get in.</div>'}</div>
-      <div class="club red"><h3>Red Club</h3>${r.map(card).join('')||'<div class="empty">No one in the Red Club.</div>'}</div>
+      ${[['green',L.g],['chase',L.ch],['rising',L.ri],['grind',L.gr]].map(([k,arr])=>`<div class="club ${k}"><h3>${tierName(k)}<span class="rng">${tierRange(k)}</span></h3>${arr.map(card).join('')||`<div class="empty">${k==='green'?`No one yet. Hit ${st.green}% on ${st.min}+ threes to get in.`:'No one here right now.'}</div>`}</div>`).join('')}
     </div>
     ${n.length?`<div class="waiting"><h3>Not enough attempts yet</h3><div class="wchips">${n.map(x=>`<span class="wchip"><b>${esc(x.p.name)}</b>${x.c.a} of ${st.min} threes</span>`).join('')}</div></div>`:''}
     <div class="tagline">${TAGLINE}</div>`;
 }
 function clubText(){
-  const st=S.settings;const {g,r,n}=clubLists();
+  const st=S.settings;const L=clubLists();const n=L.n;
   const line=x=>`${x.p.name} ${Math.round(x.c.p)}% (${x.c.m}/${x.c.a})`;
-  const out=[`KNIGHTS 3PT CLUBS (${prettyDay(todayKey())})`,`Practice threes, last ${st.window} days. ${st.green}%+ on ${st.min}+ attempts = Green Club.`,'',
-    'GREEN CLUB',...(g.length?g.map(line):['No one yet']),'',
-    'RED CLUB',...(r.length?r.map(line):['No one']),];
+  const out=[`KNIGHTS 3PT CLUBS (${prettyDay(todayKey())})`,`Practice threes, last ${st.window} days, ${st.min}+ attempts to qualify.`];
+  [['green',L.g],['chase',L.ch],['rising',L.ri],['grind',L.gr]].forEach(([k,arr])=>{if(arr.length)out.push('',`${tierName(k).toUpperCase()} (${tierRange(k)})`,...arr.map(line));});
+  if(!L.g.length)out.push('','GREEN CLUB','No one yet. Who will be first?');
   if(n.length)out.push('','STILL BUILDING ATTEMPTS',n.map(x=>`${x.p.name} (${x.c.a}/${st.min})`).join(', '));
   if(mgr())out.push('',`Tracked by ${mgr()}, Knights team manager`);
   out.push('',TAGLINE);
@@ -852,7 +878,7 @@ function renderSetup(){
         </div>
         <div class="box" style="margin-top:14px">
           <h3>Announcer voice</h3>
-          <p class="note">Used in Smart board mode. Premium and Enhanced voices sound best and are listed first. To add more: Mac System Settings › Accessibility › Spoken Content › System voice › Manage Voices. Download an English voice, then quit and reopen Chrome.</p>
+          <p class="note">Used in Smart board mode. Premium and Enhanced voices sound best and are listed first. To add more: Mac System Settings › Accessibility › Read & Speak › the ⓘ next to System voice. Download an English voice, then quit and reopen Chrome.</p>
           <div class="field">Voice<select id="voiceSel" style="max-width:240px"></select></div>
           <div class="field">Speed<input type="range" id="rateIn" min="0.7" max="1.5" step="0.05" value="${st.rate}" style="width:160px"></div>
           <div class="field">Pitch<input type="range" id="pitchIn" min="0.5" max="1.5" step="0.05" value="${st.pitch}" style="width:160px"></div>
@@ -861,6 +887,9 @@ function renderSetup(){
         <div class="box" style="margin-top:14px">
           <h3>Club rules</h3>
           <div class="field">Green Club 3PT %<input type="number" min="1" max="100" data-set="green" value="${st.green}"></div>
+          <div class="field">Chase Club starts at %<input type="number" min="1" max="100" data-set="chase" value="${st.chase}"></div>
+          <div class="field">Rising Club starts at %<input type="number" min="1" max="100" data-set="rising" value="${st.rising}"></div>
+          <p class="note" style="margin:6px 0 0">Below the Rising Club line is the Grind Club.</p>
           <div class="field">Minimum 3PT attempts<input type="number" min="1" max="500" data-set="min" value="${st.min}"></div>
           <div class="field">Rolling window (days)<input type="number" min="1" max="120" data-set="window" value="${st.window}"></div>
         </div>
@@ -954,7 +983,7 @@ function updateSync(){
   if(!sheetUrl()){cls='off';txt='Drive not connected';}
   else if(syncing||pulling){cls='busy';txt='Saving to Drive…';}
   else if(n||S.playersDirty){cls='wait';txt=!navigator.onLine?`${n} waiting for wifi`:syncErr?`${n} waiting, retrying`:`${n} waiting to save`;}
-  else{cls='ok';txt='All shots saved to Drive';}
+  else{cls='ok';txt='Saved to Drive';}
   el.className='sync '+cls;el.textContent=txt;
 }
 
@@ -1008,7 +1037,7 @@ document.addEventListener('change',e=>{
   if(t.id==='logSel'){logDay=t.value;renderSetup();return;}
   if(ds.rename){const p=S.players.find(x=>x.id===ds.rename);const n=t.value.trim();if(p&&n){p.name=n;rosterChanged();toast('Saved');}else t.value=p?p.name:'';return;}
   if(ds.active){const p=S.players.find(x=>x.id===ds.active);if(p){p.active=t.checked;rosterChanged();}return;}
-  if(ds.set){const v=parseInt(t.value,10);const lim={green:[1,100],min:[1,500],window:[1,120]}[ds.set];if(isNaN(v)){t.value=S.settings[ds.set];return;}S.settings[ds.set]=clamp(v,lim[0],lim[1]);t.value=S.settings[ds.set];save();toast('Club rules updated');}
+  if(ds.set){const v=parseInt(t.value,10);const lim={green:[1,100],chase:[1,100],rising:[1,100],min:[1,500],window:[1,120]}[ds.set];if(isNaN(v)){t.value=S.settings[ds.set];return;}S.settings[ds.set]=clamp(v,lim[0],lim[1]);const st=S.settings;if(st.chase>=st.green)st.chase=st.green-1;if(st.rising>=st.chase)st.rising=st.chase-1;save();renderSetup();toast('Club rules updated');}
 });
 document.addEventListener('keydown',e=>{
   if(e.target.id==='newName'&&e.key==='Enter'){$('#addP').click();return;}
